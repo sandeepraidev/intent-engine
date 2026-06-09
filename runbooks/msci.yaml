@@ -1,0 +1,30 @@
+id: msci
+title: "MSCI Feed Operations Runbook"
+vendor: MSCI
+url: "https://runbooks.internal/dataplatform/msci"
+description: "Operational procedures for MSCI factor, ESG ratings and index feeds."
+
+procedures:
+  BATCH_FAILURE:
+    - "Open the MSCI processing pipeline (msci_factor_batch) in the orchestrator."
+    - "Inspect FACTOR_BATCH logs for validation or transform errors."
+    - "Confirm the MSCI barra factor file passed schema checks."
+    - "Retry from checkpoint; escalate to on-call if the second retry fails."
+  MISSING_FILE:
+    - "MSCI delivers factor data by 07:00 local; confirm against SLA."
+    - "Check the MSCI SFTP endpoint and S3 landing prefix for the drop."
+    - "Validate MSCI credentials / key rotation if the endpoint is unreachable."
+    - "Raise an MSCI support case with the product and delivery ID."
+  VENDOR_OUTAGE:
+    - "Check the MSCI client support portal for service advisories."
+    - "If the MSCI SFTP endpoint is unreachable, confirm it is vendor-side."
+    - "Notify Risk and Portfolio Management of delayed factor data."
+  DATA_QUALITY_ISSUE:
+    - "Run DQ checks on MSCI factor values (range, null density, row counts)."
+    - "Compare against the prior business day for drift."
+    - "Quarantine and hold if factor values are out of expected bounds."
+  CONSUMER_IMPACT:
+    - "MSCI factors feed Risk analytics and PM dashboards — map dependents."
+    - "Notify impacted desks with expected restoration time."
+  default:
+    - "Engage the MSCI client service desk and escalate per severity."

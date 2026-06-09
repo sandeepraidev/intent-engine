@@ -1,0 +1,22 @@
+id: iss
+title: "ISS Feed Operations Runbook"
+vendor: ISS
+url: "https://runbooks.internal/dataplatform/iss"
+description: "Operational procedures for ISS governance and ESG ratings feeds."
+
+procedures:
+  BATCH_FAILURE:
+    - "Open the ISS ingestion DAG and inspect the failing load task."
+    - "Confirm the ISS file arrived and matched the expected record count."
+    - "Retry from checkpoint; escalate to on-call after a second failure."
+  MISSING_FILE:
+    - "Check the ISS SFTP drop and S3 landing prefix for the daily file."
+    - "Verify ISS feed entitlements for the requested universe."
+    - "Raise an ISS support ticket if the file is past SLA."
+  DATA_QUALITY_ISSUE:
+    - "Run DQ checks on ISS governance scores (nulls, range, duplicates)."
+    - "Quarantine the partition if critical checks fail and hold the load."
+  CONSUMER_IMPACT:
+    - "ISS scores feed Compliance and Research — map and notify dependents."
+  default:
+    - "Engage ISS client support and escalate per severity."

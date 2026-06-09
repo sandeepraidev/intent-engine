@@ -1,0 +1,23 @@
+id: naturealpha
+title: "NatureAlpha Feed Operations Runbook"
+vendor: NatureAlpha
+url: "https://runbooks.internal/dataplatform/naturealpha"
+description: "Operational procedures for NatureAlpha biodiversity and climate feeds."
+
+procedures:
+  BATCH_FAILURE:
+    - "Open the NatureAlpha climate ingestion DAG (CLIMATE_LOAD) and inspect logs."
+    - "Confirm the NatureAlpha API pull / file delivery completed."
+    - "Retry from checkpoint; escalate to on-call after a second failure."
+  MISSING_FILE:
+    - "NatureAlpha delivers via API/SFTP; confirm the daily pull window + SLA."
+    - "Check API rate-limit / token expiry if the pull returned no data."
+    - "Raise a NatureAlpha support request if data is past SLA."
+  VENDOR_OUTAGE:
+    - "Check the NatureAlpha status channel; confirm API availability."
+    - "Notify ESG Research consumers of delayed biodiversity data."
+  SCHEMA_CHANGE:
+    - "NatureAlpha is an evolving dataset — diff the API response schema."
+    - "Update mappings for new metrics and re-validate."
+  default:
+    - "Engage the NatureAlpha integration contact and escalate per severity."

@@ -1,0 +1,120 @@
+{"text": "The overnight ingestion job for FactSet died with an OOM error", "intent": "BATCH_FAILURE"}
+{"text": "Pricing load bombed out at 3am, exit code 1", "intent": "BATCH_FAILURE"}
+{"text": "Our MSCI transform step threw an exception and stopped", "intent": "BATCH_FAILURE"}
+{"text": "Ingest for ISS governance ended in a failed state", "intent": "BATCH_FAILURE"}
+{"text": "Morningstar pipeline run errored, nothing got written to staging", "intent": "BATCH_FAILURE"}
+{"text": "The ESG enrichment task fell over again last night", "intent": "BATCH_FAILURE"}
+{"text": "LSEG EOD processing aborted partway, logs show a parse error", "intent": "BATCH_FAILURE"}
+{"text": "NatureAlpha climate batch did not complete, it errored", "intent": "BATCH_FAILURE"}
+{"text": "We still don't have the FactSet drop and it's well past delivery time", "intent": "MISSING_FILE"}
+{"text": "Nothing showed up in the MSCI inbound bucket today", "intent": "MISSING_FILE"}
+{"text": "The ISS file just isn't there", "intent": "MISSING_FILE"}
+{"text": "Morningstar didn't send anything this morning", "intent": "MISSING_FILE"}
+{"text": "Can't find today's LSEG pricing file anywhere", "intent": "MISSING_FILE"}
+{"text": "Zero objects in the NatureAlpha landing folder", "intent": "MISSING_FILE"}
+{"text": "The expected ESG extract from FactSet hasn't been delivered", "intent": "MISSING_FILE"}
+{"text": "No inbound feed from MSCI as of right now", "intent": "MISSING_FILE"}
+{"text": "FactSet is dribbling in about two hours later than normal", "intent": "LATE_FILE"}
+{"text": "The Morningstar feed is lagging today but it's coming through", "intent": "LATE_FILE"}
+{"text": "MSCI delivery is behind, ETA looks like another hour", "intent": "LATE_FILE"}
+{"text": "LSEG file showed up way past the usual window", "intent": "LATE_FILE"}
+{"text": "ISS is trickling in slowly this morning", "intent": "LATE_FILE"}
+{"text": "NatureAlpha is later than expected again", "intent": "LATE_FILE"}
+{"text": "We got the FactSet file but hours after the normal slot", "intent": "LATE_FILE"}
+{"text": "The feed is running behind schedule, not missing though", "intent": "LATE_FILE"}
+{"text": "Are we still going to hit our SLA today?", "intent": "SLA_BREACH"}
+{"text": "Looks like we're going to blow past the 9am SLA", "intent": "SLA_BREACH"}
+{"text": "The SLA deadline is in 15 minutes and we're not ready", "intent": "SLA_BREACH"}
+{"text": "We just went past the agreed cutoff for the pricing feed", "intent": "SLA_BREACH"}
+{"text": "SLA's about to be toast on the MSCI data", "intent": "SLA_BREACH"}
+{"text": "Will the consumers get their data inside the SLA window?", "intent": "SLA_BREACH"}
+{"text": "We've already missed the morning SLA target", "intent": "SLA_BREACH"}
+{"text": "Time's nearly up on today's SLA", "intent": "SLA_BREACH"}
+{"text": "If this doesn't load, which desks are going to be blind?", "intent": "CONSUMER_IMPACT"}
+{"text": "Who downstream relies on the MSCI factors?", "intent": "CONSUMER_IMPACT"}
+{"text": "Does the risk team break without today's data?", "intent": "CONSUMER_IMPACT"}
+{"text": "What's the blast radius if FactSet stays down?", "intent": "CONSUMER_IMPACT"}
+{"text": "Which dashboards go stale because of this?", "intent": "CONSUMER_IMPACT"}
+{"text": "Are any clients going to be affected by the missing numbers?", "intent": "CONSUMER_IMPACT"}
+{"text": "Which consumer teams depend on this feed downstream?", "intent": "CONSUMER_IMPACT"}
+{"text": "How many downstream teams are impacted by this?", "intent": "CONSUMER_IMPACT"}
+{"text": "FactSet's own systems are down according to their status page", "intent": "VENDOR_OUTAGE"}
+{"text": "Looks like MSCI is having a major incident on their end", "intent": "VENDOR_OUTAGE"}
+{"text": "Can't connect to the LSEG endpoint, seems to be their side", "intent": "VENDOR_OUTAGE"}
+{"text": "Morningstar Direct is throwing 503s right now", "intent": "VENDOR_OUTAGE"}
+{"text": "ISS portal is completely unreachable, vendor-side problem", "intent": "VENDOR_OUTAGE"}
+{"text": "NatureAlpha's API is returning errors from their infra", "intent": "VENDOR_OUTAGE"}
+{"text": "The vendor confirmed an outage affecting all clients", "intent": "VENDOR_OUTAGE"}
+{"text": "FactSet support says they're experiencing a platform disruption", "intent": "VENDOR_OUTAGE"}
+{"text": "Heads up, MSCI snuck in a new column overnight", "intent": "SCHEMA_CHANGE"}
+{"text": "The FactSet layout doesn't line up with our mapping anymore", "intent": "SCHEMA_CHANGE"}
+{"text": "Looks like Morningstar changed a field type on us", "intent": "SCHEMA_CHANGE"}
+{"text": "LSEG dropped a column we were relying on", "intent": "SCHEMA_CHANGE"}
+{"text": "The header row on the ISS file is different today", "intent": "SCHEMA_CHANGE"}
+{"text": "NatureAlpha added a bunch of new fields to the response", "intent": "SCHEMA_CHANGE"}
+{"text": "Our parser is choking because the schema changed", "intent": "SCHEMA_CHANGE"}
+{"text": "Column names in the feed don't match the contract now", "intent": "SCHEMA_CHANGE"}
+{"text": "The MSCI numbers look totally bogus today", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "Tons of blank values in the FactSet file this morning", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "We've got duplicates all over the Morningstar load", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "Prices in the LSEG feed are clearly wrong", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "Row count for ISS is half what it should be", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "Validation flagged a bunch of malformed records in NatureAlpha", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "These factor values are out of range, can't be right", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "The data doesn't reconcile against yesterday at all", "intent": "DATA_QUALITY_ISSUE"}
+{"text": "Mind kicking that job off again?", "intent": "RETRY_BATCH"}
+{"text": "Let's give the FactSet load another go", "intent": "RETRY_BATCH"}
+{"text": "Please fire the batch one more time", "intent": "RETRY_BATCH"}
+{"text": "Can we re-run it from where it died?", "intent": "RETRY_BATCH"}
+{"text": "Resubmit the MSCI factor job please", "intent": "RETRY_BATCH"}
+{"text": "Re-trigger that load, the issue is fixed now", "intent": "RETRY_BATCH"}
+{"text": "Go ahead and re-process the file", "intent": "RETRY_BATCH"}
+{"text": "Rerun the job, should work now", "intent": "RETRY_BATCH"}
+{"text": "Can you bounce the whole ingestion stack?", "intent": "RESTART_PIPELINE"}
+{"text": "Let's power-cycle the processing service", "intent": "RESTART_PIPELINE"}
+{"text": "Bring the pipeline down and back up please", "intent": "RESTART_PIPELINE"}
+{"text": "Recycle the worker pods for the MSCI pipeline", "intent": "RESTART_PIPELINE"}
+{"text": "Time to cold-restart the orchestrator", "intent": "RESTART_PIPELINE"}
+{"text": "Kill the pipeline and spin it up fresh", "intent": "RESTART_PIPELINE"}
+{"text": "Reboot the ingestion workers", "intent": "RESTART_PIPELINE"}
+{"text": "Restart the FactSet processing service", "intent": "RESTART_PIPELINE"}
+{"text": "Any idea what actually broke this?", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "What's behind the MSCI failure?", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "Need a write-up on why last night went sideways", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "Can someone dig into the cause of the outage?", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "How come the batch keeps dying?", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "What triggered the whole incident?", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "Get to the bottom of why the feed failed", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "What was the root cause here?", "intent": "ROOT_CAUSE_REQUEST"}
+{"text": "Where are we at with the FactSet load?", "intent": "STATUS_REQUEST"}
+{"text": "Did the overnight run finish ok?", "intent": "STATUS_REQUEST"}
+{"text": "Is the MSCI data in yet?", "intent": "STATUS_REQUEST"}
+{"text": "Quick check, has the feed completed?", "intent": "STATUS_REQUEST"}
+{"text": "How's the pipeline tracking right now?", "intent": "STATUS_REQUEST"}
+{"text": "Are we green across the board this morning?", "intent": "STATUS_REQUEST"}
+{"text": "Any movement on the Morningstar ingestion?", "intent": "STATUS_REQUEST"}
+{"text": "What state is the pricing batch in?", "intent": "STATUS_REQUEST"}
+{"text": "This needs eyes from the on-call lead right now", "intent": "ESCALATION_REQUIRED"}
+{"text": "Bump it up, we can't sit on this", "intent": "ESCALATION_REQUIRED"}
+{"text": "Get the duty manager involved", "intent": "ESCALATION_REQUIRED"}
+{"text": "We should declare an incident for this", "intent": "ESCALATION_REQUIRED"}
+{"text": "Page whoever is on the on-call rotation", "intent": "ESCALATION_REQUIRED"}
+{"text": "Kick this up to L2 support immediately", "intent": "ESCALATION_REQUIRED"}
+{"text": "Escalate the priority on the MSCI ticket", "intent": "ESCALATION_REQUIRED"}
+{"text": "Time to pull in the incident manager", "intent": "ESCALATION_REQUIRED"}
+{"text": "Give the risk desk a heads-up about the delay", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Shoot a note to the consumers about this", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Let everyone downstream know the data is late", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Post something in the ops channel about the outage", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Email the reporting team that numbers are delayed", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Make sure compliance hears about the ISS issue", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Send out comms on the FactSet incident", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Ping the trading desk that pricing is held up", "intent": "NOTIFICATION_REQUEST"}
+{"text": "Where do I find the steps for a stuck FactSet feed?", "intent": "RUNBOOK_REQUEST"}
+{"text": "Is there a documented procedure for this?", "intent": "RUNBOOK_REQUEST"}
+{"text": "Point me to the playbook for vendor outages", "intent": "RUNBOOK_REQUEST"}
+{"text": "What does the SOP say about missing files?", "intent": "RUNBOOK_REQUEST"}
+{"text": "Got a runbook for restarting the pipeline?", "intent": "RUNBOOK_REQUEST"}
+{"text": "Need the recovery doc for the MSCI load", "intent": "RUNBOOK_REQUEST"}
+{"text": "How are we supposed to handle this per the docs?", "intent": "RUNBOOK_REQUEST"}
+{"text": "Pull up the troubleshooting guide for schema changes", "intent": "RUNBOOK_REQUEST"}

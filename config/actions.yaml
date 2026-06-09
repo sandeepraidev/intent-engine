@@ -1,0 +1,92 @@
+# =============================================================================
+# Intent -> recommended action mapping
+# =============================================================================
+# Consumed by opsintent/actions/recommender.py. Each intent maps to a primary
+# action plus optional follow-ups. `code` is a stable machine identifier safe
+# for downstream automation/orchestration; `label` is human-facing.
+# =============================================================================
+
+version: 1
+
+actions:
+  BATCH_FAILURE:
+    primary: { code: RETRY_BATCH, label: "Retry the failed batch" }
+    followups:
+      - { code: NOTIFY_ONCALL, label: "Notify on-call if retry fails" }
+      - { code: FETCH_RUNBOOK, label: "Open the vendor runbook" }
+
+  MISSING_FILE:
+    primary: { code: CHECK_VENDOR_DELIVERY, label: "Check vendor delivery / SFTP drop" }
+    followups:
+      - { code: NOTIFY_VENDOR, label: "Raise a ticket with the vendor" }
+
+  LATE_FILE:
+    primary: { code: MONITOR_ARRIVAL, label: "Monitor file arrival and ETA" }
+    followups:
+      - { code: NOTIFY_CONSUMERS, label: "Pre-warn consumers of possible delay" }
+
+  SLA_BREACH:
+    primary: { code: NOTIFY_ONCALL, label: "Notify on-call / incident manager" }
+    followups:
+      - { code: NOTIFY_CONSUMERS, label: "Notify impacted consumers of SLA risk" }
+      - { code: ESCALATE, label: "Escalate if breach is imminent" }
+
+  CONSUMER_IMPACT:
+    primary: { code: NOTIFY_CONSUMERS, label: "Notify impacted consumers" }
+    followups:
+      - { code: ASSESS_BLAST_RADIUS, label: "Assess downstream blast radius" }
+
+  VENDOR_OUTAGE:
+    primary: { code: OPEN_VENDOR_INCIDENT, label: "Open incident with vendor & confirm status" }
+    followups:
+      - { code: NOTIFY_CONSUMERS, label: "Notify consumers of upstream outage" }
+      - { code: FETCH_RUNBOOK, label: "Open the vendor runbook" }
+
+  SCHEMA_CHANGE:
+    primary: { code: QUARANTINE_AND_DIFF, label: "Quarantine feed and diff schema" }
+    followups:
+      - { code: NOTIFY_VENDOR, label: "Confirm change with vendor" }
+      - { code: NOTIFY_CONSUMERS, label: "Warn consumers of schema impact" }
+
+  DATA_QUALITY_ISSUE:
+    primary: { code: RUN_DQ_CHECKS, label: "Run data-quality validation suite" }
+    followups:
+      - { code: QUARANTINE_AND_DIFF, label: "Quarantine suspect partition" }
+      - { code: NOTIFY_CONSUMERS, label: "Warn consumers of data quality risk" }
+
+  RETRY_BATCH:
+    primary: { code: RETRY_BATCH, label: "Trigger batch retry" }
+    followups:
+      - { code: MONITOR_ARRIVAL, label: "Monitor retry to completion" }
+
+  RESTART_PIPELINE:
+    primary: { code: RESTART_PIPELINE, label: "Restart the pipeline / service" }
+    followups:
+      - { code: MONITOR_ARRIVAL, label: "Monitor pipeline health after restart" }
+
+  ROOT_CAUSE_REQUEST:
+    primary: { code: FETCH_RCA, label: "Compile root-cause analysis" }
+    followups:
+      - { code: FETCH_RUNBOOK, label: "Reference the relevant runbook" }
+
+  STATUS_REQUEST:
+    primary: { code: FETCH_STATUS, label: "Fetch current pipeline/feed status" }
+    followups: []
+
+  ESCALATION_REQUIRED:
+    primary: { code: ESCALATE, label: "Escalate to on-call lead / incident manager" }
+    followups:
+      - { code: NOTIFY_ONCALL, label: "Page on-call rotation" }
+
+  NOTIFICATION_REQUEST:
+    primary: { code: SEND_NOTIFICATION, label: "Send the requested notification" }
+    followups: []
+
+  RUNBOOK_REQUEST:
+    primary: { code: FETCH_RUNBOOK, label: "Fetch the associated runbook" }
+    followups: []
+
+# Fallback when an intent is somehow unmapped (defensive; should not occur).
+default:
+  primary: { code: TRIAGE, label: "Route to manual triage" }
+  followups: []

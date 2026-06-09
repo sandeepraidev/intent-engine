@@ -1,0 +1,23 @@
+id: lseg
+title: "LSEG (Refinitiv) Feed Operations Runbook"
+vendor: LSEG
+url: "https://runbooks.internal/dataplatform/lseg"
+description: "Operational procedures for LSEG/Refinitiv pricing and reference feeds."
+
+procedures:
+  BATCH_FAILURE:
+    - "Open the LSEG pricing pipeline (PRICING_EOD) and inspect the failing task."
+    - "Confirm the LSEG real-time/EOD file landed and parsed correctly."
+    - "Retry from checkpoint; escalate to on-call after a second failure."
+  MISSING_FILE:
+    - "LSEG EOD pricing arrives post-close; confirm market close + SLA window."
+    - "Check the LSEG delivery channel (DataScope/SFTP) and S3 landing prefix."
+    - "Raise an LSEG support case if the EOD file is past SLA."
+  VENDOR_OUTAGE:
+    - "Check the LSEG/Refinitiv service status page for incidents."
+    - "Notify Trading and Reporting of delayed pricing data."
+  SLA_BREACH:
+    - "EOD pricing SLA is critical for downstream marks — quantify time-to-breach."
+    - "Notify on-call and the Trading desk immediately."
+  default:
+    - "Engage LSEG customer support and escalate per severity."

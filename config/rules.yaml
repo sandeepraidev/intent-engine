@@ -1,0 +1,120 @@
+# =============================================================================
+# Rule engine patterns
+# =============================================================================
+# Consumed by opsintent/classifiers/rule_engine.py. Each intent has a list of
+# {pattern, weight} entries. Patterns are Python `re` regexes matched with
+# IGNORECASE. The engine sums matched weights per intent; the highest total
+# wins, with the intents.yaml precedence list breaking exact ties.
+#
+# Weighting principle: discriminative, intent-defining phrases get HIGH weight
+# so they outrank merely incidental keywords. E.g. "who is impacted" (weight 3)
+# beats a bare mention of "outage" (weight 1) -> CONSUMER_IMPACT, matching the
+# spec example. Generic shared words get LOW weight.
+# =============================================================================
+
+version: 1
+
+# Fallback intent when no pattern matches at all (flagged low-confidence).
+fallback_intent: STATUS_REQUEST
+
+rules:
+  BATCH_FAILURE:
+    - { pattern: '\bbatch\s+fail', weight: 3 }
+    - { pattern: '\bfailed\b', weight: 2 }
+    - { pattern: '\bfailure\b', weight: 2 }
+    - { pattern: '\b(aborted|crashed|errored|exception|blew up|broke|died)\b', weight: 2 }
+    - { pattern: 'exit\s*(code|status)', weight: 2 }
+    - { pattern: '\bin\s+FAILED\s+state', weight: 3 }
+    - { pattern: '\b(oom|stack trace|non-?zero)\b', weight: 1 }
+
+  MISSING_FILE:
+    - { pattern: '\b(missing|not arrived|hasn.?t arrived|never (arrived|received|showed))\b', weight: 3 }
+    - { pattern: '\bno\b.{0,20}\b(file|drop|delivery)\b', weight: 3 }
+    - { pattern: '\b(absent|nowhere|empty|did not land|didn.?t land)\b', weight: 2 }
+    - { pattern: 'file count is zero', weight: 3 }
+    - { pattern: '\bwhere is\b.*\bfile\b', weight: 2 }
+
+  LATE_FILE:
+    - { pattern: '\b(late|delayed|delay|behind schedule|overdue|lagging)\b', weight: 3 }
+    - { pattern: '\brunning\b.{0,15}\bbehind\b', weight: 3 }
+    - { pattern: '\bbehind\b', weight: 2 }
+    - { pattern: '\b(slow|trickling|dribbling)\b', weight: 2 }
+    - { pattern: 'past the (usual time|window)', weight: 2 }
+    - { pattern: '\blater than usual\b', weight: 3 }
+
+  SLA_BREACH:
+    - { pattern: '\bsla\b', weight: 3 }
+    - { pattern: '\bbreach', weight: 3 }
+    - { pattern: '\bmiss(ing|ed)?\b.{0,15}\b(sla|deadline|cutoff|cut-off|window)\b', weight: 3 }
+    - { pattern: '\bdeadline\b', weight: 2 }
+    - { pattern: '\bcut[\- ]?off\b', weight: 1 }
+
+  CONSUMER_IMPACT:
+    - { pattern: '\bwho\b.{0,25}\b(impact|affect|consume|depend|downstream)', weight: 4 }
+    - { pattern: '\b(impact|affect)\w*\b.{0,25}\b(consumer|downstream|team|client|dashboard)', weight: 3 }
+    - { pattern: '\b(blast radius|downstream impact)\b', weight: 4 }
+    - { pattern: '\bwhich\b.{0,25}\b(team|consumer|api|client)s?\b', weight: 3 }
+    - { pattern: '\bconsumers?\b', weight: 1 }
+
+  VENDOR_OUTAGE:
+    - { pattern: '\b(outage|down|offline|unreachable|disruption|unavailable)\b.{0,30}\b(their|vendor|upstream|source|side|platform|systems?)\b', weight: 3 }
+    - { pattern: '\b(vendor[- ]side|upstream)\b', weight: 3 }
+    - { pattern: '\bstatus page\b.*\bincident\b', weight: 3 }
+    - { pattern: '\b503\b', weight: 2 }
+    - { pattern: '\b(outage|down)\b', weight: 1 }
+
+  SCHEMA_CHANGE:
+    - { pattern: '\bschema\b', weight: 3 }
+    - { pattern: '\b(column|field|header|layout|delimiter|format)\b.{0,30}\b(added|changed|renamed|dropped|new|extra|different|mismatch)\b', weight: 3 }
+    - { pattern: '\b(added|new|extra|dropped|renamed)\b.{0,20}\b(column|field)s?\b', weight: 3 }
+    - { pattern: '\bschema (drift|mismatch|change)\b', weight: 4 }
+    - { pattern: '\bdoesn.?t match the (contract|mapping)\b', weight: 3 }
+
+  DATA_QUALITY_ISSUE:
+    - { pattern: '\b(null|nulls|duplicate|duplicates|corrupt|corrupted|malformed)\b', weight: 3 }
+    - { pattern: '\b(out of range|out-of-range|don.?t reconcile|integrity|garbage|wrong)\b', weight: 2 }
+    - { pattern: '\b(dq|data quality|quality (check|validation))\b', weight: 4 }
+    - { pattern: '\brow counts?\b.{0,20}\b(off|wrong)\b', weight: 3 }
+
+  RETRY_BATCH:
+    - { pattern: '\b(re-?run|re-?try|re-?trigger|re-?submit|re-?process|re-?execute)\b', weight: 4 }
+    - { pattern: '\b(run|trigger|kick off|execute)\b.{0,20}\b(again|one more time|another (run|time))\b', weight: 3 }
+    - { pattern: '\bfrom the last checkpoint\b', weight: 2 }
+
+  RESTART_PIPELINE:
+    - { pattern: '\b(restart|reboot|recycle|relaunch|bounce|cycle)\b.{0,25}\b(pipeline|service|workers?|pods?|ingestion|flow|orchestrator)\b', weight: 4 }
+    - { pattern: '\b(cold restart|stop and start|down and back up|kill and relaunch)\b', weight: 4 }
+    - { pattern: '\b(reboot|recycle|bounce)\b', weight: 2 }
+
+  ROOT_CAUSE_REQUEST:
+    - { pattern: '\bwhy\b', weight: 3 }
+    - { pattern: '\b(root cause|rca|post-?mortem)\b', weight: 4 }
+    - { pattern: '\bwhat (caused|went wrong|.{0,15}reason)\b', weight: 3 }
+    - { pattern: '\bunderlying cause\b', weight: 3 }
+
+  STATUS_REQUEST:
+    - { pattern: "\\bwhat.?s the status\\b", weight: 4 }
+    - { pattern: '\bstatus of\b', weight: 3 }
+    - { pattern: '\b(finished|done|completed|complete)\b.{0,5}\??$', weight: 2 }
+    - { pattern: '\b(update|progress) on\b', weight: 3 }
+    - { pattern: '\b(has|did|is)\b.{0,30}\b(run|loaded|process|complete|done|finished)\b', weight: 2 }
+    - { pattern: '\beverything green\b', weight: 3 }
+
+  ESCALATION_REQUIRED:
+    - { pattern: '\bescalat', weight: 4 }
+    - { pattern: '\b(page|wake up|loop in)\b.{0,25}\b(on-?call|sre|team|manager|engineering)\b', weight: 4 }
+    - { pattern: '\b(incident manager|duty manager|on-?call lead|l2 support)\b', weight: 3 }
+    - { pattern: '\bdeclare a\b.{0,10}\bincident\b', weight: 3 }
+    - { pattern: '\bbump\b.{0,15}\bticket\b', weight: 2 }
+
+  NOTIFICATION_REQUEST:
+    - { pattern: '\b(notify|notification|alert|inform|email|message|broadcast|ping|comms|heads-?up)\b', weight: 3 }
+    - { pattern: '\b(send|post|drop)\b.{0,25}\b(note|update|notification|comms|message|heads-?up)\b', weight: 4 }
+    - { pattern: '\bupdate the status page\b', weight: 3 }
+    - { pattern: '\blet\b.{0,15}\bknow\b', weight: 2 }
+
+  RUNBOOK_REQUEST:
+    - { pattern: '\b(runbook|run-?book|playbook|sop|standard operating procedure)\b', weight: 4 }
+    - { pattern: '\b(procedure|ops guide|recovery steps|troubleshooting docs?)\b', weight: 3 }
+    - { pattern: '\bdocumented steps\b', weight: 3 }
+    - { pattern: '\bhow do i handle\b', weight: 2 }

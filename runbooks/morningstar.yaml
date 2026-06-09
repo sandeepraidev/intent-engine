@@ -1,0 +1,23 @@
+id: morningstar
+title: "Morningstar Feed Operations Runbook"
+vendor: Morningstar
+url: "https://runbooks.internal/dataplatform/morningstar"
+description: "Operational procedures for Morningstar ratings, ownership and fundamentals feeds."
+
+procedures:
+  BATCH_FAILURE:
+    - "Open the Morningstar ingestion DAG and inspect RATINGS_DAILY / OWNERSHIP_LOAD logs."
+    - "Confirm the Morningstar file arrived intact (checksum) before retrying."
+    - "Retry from checkpoint; escalate to on-call after a second failure."
+  MISSING_FILE:
+    - "Morningstar delivers by 05:30 local; check S3 landing and SFTP mirror."
+    - "Verify the Morningstar feed subscription is active for the product."
+    - "Raise a Morningstar Direct support ticket if past SLA."
+  LATE_FILE:
+    - "Confirm partial vs full delivery; Morningstar often delivers in tranches."
+    - "Notify Research and Reporting consumers of the revised ETA."
+  SCHEMA_CHANGE:
+    - "Morningstar publishes file specs via Direct; diff against the stored contract."
+    - "Update the mapping for added/renamed columns and re-validate."
+  default:
+    - "Contact Morningstar Direct support and escalate per severity."

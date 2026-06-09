@@ -1,0 +1,134 @@
+# =============================================================================
+# OpsIntent — Intent taxonomy + single-label precedence policy
+# =============================================================================
+# This file is the single source of truth for the 15 supported intents. It is
+# consumed by BOTH the synthetic data generator (label assignment) and the rule
+# engine (deterministic tie-breaking) so that labels can never contradict.
+#
+# See docs/precedence_policy.md for the full rationale.
+# =============================================================================
+
+version: 1
+
+intents:
+  BATCH_FAILURE:
+    description: A processing/staging/load batch failed or errored.
+    examples:
+      - "FactSet batch failed during staging load"
+      - "MSCI processing job aborted with exit code 1"
+
+  MISSING_FILE:
+    description: An expected vendor file has not arrived at all.
+    examples:
+      - "Morningstar file has not arrived yet"
+      - "No ISS drop in the landing bucket this morning"
+
+  LATE_FILE:
+    description: A file arrived later than expected or is running behind schedule.
+    examples:
+      - "LSEG feed is running 2 hours behind"
+      - "FactSet file is delayed again today"
+
+  SLA_BREACH:
+    description: An SLA is breached or forecast to breach.
+    examples:
+      - "Will we miss today's SLA?"
+      - "We are about to blow the 9am SLA"
+
+  CONSUMER_IMPACT:
+    description: Downstream consumers / dashboards / APIs are or will be affected.
+    examples:
+      - "Who is impacted by the MSCI outage?"
+      - "Which downstream teams lose data if this fails?"
+
+  VENDOR_OUTAGE:
+    description: The upstream vendor itself is down or having an incident.
+    examples:
+      - "FactSet is reporting a platform outage"
+      - "MSCI SFTP endpoint is unreachable on their side"
+
+  SCHEMA_CHANGE:
+    description: A file/table schema changed (new/removed/renamed columns, type changes).
+    examples:
+      - "Morningstar added two new columns to the ESG file"
+      - "Unexpected schema drift in the LSEG pricing feed"
+
+  DATA_QUALITY_ISSUE:
+    description: Data arrived but is wrong — nulls, duplicates, out-of-range, validation fail.
+    examples:
+      - "MSCI factor values look like garbage today"
+      - "Half the rows in the ISS feed are null"
+
+  RETRY_BATCH:
+    description: User explicitly asks to retry / rerun a batch or job.
+    examples:
+      - "Can I rerun this pipeline?"
+      - "Please retry the FactSet staging batch"
+
+  RESTART_PIPELINE:
+    description: User explicitly asks to restart / bounce a pipeline or service.
+    examples:
+      - "Restart the processing pipeline"
+      - "Bounce the ingestion service please"
+
+  ROOT_CAUSE_REQUEST:
+    description: User asks why something happened / for an RCA.
+    examples:
+      - "Why did the MSCI batch fail?"
+      - "Need an RCA for last night's outage"
+
+  STATUS_REQUEST:
+    description: User asks for current status / progress of a feed, batch or pipeline.
+    examples:
+      - "What's the status of the FactSet load?"
+      - "Has the Morningstar feed finished yet?"
+
+  ESCALATION_REQUIRED:
+    description: User asks to escalate / page / raise priority.
+    examples:
+      - "Escalate this to the on-call lead now"
+      - "Page the platform team, this is P1"
+
+  NOTIFICATION_REQUEST:
+    description: User asks to notify / alert / message a person, team or consumers.
+    examples:
+      - "Notify the consumers about the delay"
+      - "Send a heads-up to the risk team"
+
+  RUNBOOK_REQUEST:
+    description: User asks for the runbook / SOP / documented procedure.
+    examples:
+      - "Send me the runbook for FactSet failures"
+      - "What's the SOP when a vendor file is missing?"
+
+# -----------------------------------------------------------------------------
+# Precedence policy (single-label tie-breaker).
+#
+# When more than one intent scores EQUALLY for a piece of text, the intent that
+# appears EARLIER in this list wins. This list is NOT the primary disambiguator
+# — pattern match strength (rule weights / model probability) decides first.
+# Precedence only breaks exact ties, so it must be deterministic and documented.
+#
+# Ordering rationale (high -> low):
+#   1. Explicit user *action requests* (retry/restart/runbook/escalate/notify/RCA/status)
+#      — an actionable ask is the operator's true intent even amid failure context.
+#   2. Upstream *causes* (vendor outage, schema change, data quality) over our-side symptoms.
+#   3. Our-side failure/availability symptoms (batch failure, missing, late).
+#   4. Derived/forecast conditions (SLA breach) and downstream *effects* (consumer impact) last.
+# -----------------------------------------------------------------------------
+precedence:
+  - RETRY_BATCH
+  - RESTART_PIPELINE
+  - RUNBOOK_REQUEST
+  - ESCALATION_REQUIRED
+  - NOTIFICATION_REQUEST
+  - ROOT_CAUSE_REQUEST
+  - STATUS_REQUEST
+  - VENDOR_OUTAGE
+  - SCHEMA_CHANGE
+  - DATA_QUALITY_ISSUE
+  - BATCH_FAILURE
+  - MISSING_FILE
+  - LATE_FILE
+  - SLA_BREACH
+  - CONSUMER_IMPACT

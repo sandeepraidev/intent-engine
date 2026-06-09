@@ -1,0 +1,63 @@
+# =============================================================================
+# Entity extraction lexicons & patterns
+# =============================================================================
+# Consumed by opsintent/entities/extractor.py. Keep this declarative so new
+# vendors/consumers/severities can be onboarded without code changes.
+# =============================================================================
+
+version: 1
+
+# Vendor canonical name -> list of surface forms / aliases / common typos.
+# Matching is case-insensitive and whole-word.
+vendors:
+  FactSet: ["factset", "fact set", "fct", "fds", "factst"]
+  MSCI: ["msci", "m s c i"]
+  Morningstar: ["morningstar", "morning star", "mstar", "mngstar", "mrnstar"]
+  LSEG: ["lseg", "refinitiv", "london stock exchange group", "lse"]
+  ISS: ["iss", "institutional shareholder services"]
+  NatureAlpha: ["naturealpha", "nature alpha", "natalpha", "nalpha"]
+
+# Consumer / downstream team canonical name -> aliases.
+consumers:
+  Risk: ["risk", "risk team", "risk desk", "market risk"]
+  Portfolio Management: ["pm", "portfolio management", "portfolio managers", "pms"]
+  Research: ["research", "research desk", "quant research"]
+  Compliance: ["compliance", "surveillance"]
+  Reporting: ["reporting", "regulatory reporting", "client reporting"]
+  Trading: ["trading", "trade desk", "front office"]
+  Data Science: ["data science", "ds team", "quants"]
+
+# Severity surface forms -> canonical severity. Order does not matter; the
+# extractor takes the highest severity found (see severity_rank).
+severity_terms:
+  CRITICAL: ["p1", "sev1", "sev 1", "critical", "sev-1", "outage", "catastrophic", "all hands"]
+  HIGH: ["p2", "sev2", "sev 2", "high", "urgent", "severe", "major", "asap", "blocker"]
+  MEDIUM: ["p3", "sev3", "sev 3", "medium", "moderate", "elevated"]
+  LOW: ["p4", "sev4", "sev 4", "low", "minor", "trivial", "fyi"]
+
+severity_rank:
+  CRITICAL: 4
+  HIGH: 3
+  MEDIUM: 2
+  LOW: 1
+
+# Default severity inferred when SLA risk is present but no explicit term given.
+sla_risk_default_severity: HIGH
+
+# Regex (Python `re`, IGNORECASE) capturing a batch / job / pipeline name.
+# Example matches: "ESG_LOAD batch", "batch factset_staging_01", "job MSCI-DAILY".
+batch_patterns:
+  - '(?:batch|job|pipeline|task)\s+(?:named\s+|called\s+)?([A-Za-z0-9][A-Za-z0-9_\-\.]{2,})'
+  - '([A-Za-z0-9][A-Za-z0-9_\-]*(?:_(?:load|batch|job|staging|ingest|daily|eod))\b)'
+  - '\b([A-Z][A-Z0-9]{2,}(?:[_\-][A-Z0-9]+)+)\b'
+
+# Phrases / patterns that indicate SLA risk is in play (forecast or breached).
+sla_risk_patterns:
+  - '\bsla\b'
+  - '\bbreach'
+  - 'miss(?:ing|ed)?\s+(?:the\s+|today.?s\s+)?(?:sla|deadline|cutoff|cut-off)'
+  - '\bdeadline\b'
+  - '\bcut[\- ]?off\b'
+  - '(?:in|within)\s+\d+\s*(?:min|mins|minutes|hour|hours|hr|hrs)'
+  - 'within\s+(?:the\s+)?(?:hour|day)'
+  - 'behind\s+schedule'

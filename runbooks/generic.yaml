@@ -1,0 +1,76 @@
+id: generic
+title: "Data Platform Operations — Generic Runbook"
+vendor: null
+url: "https://runbooks.internal/dataplatform/generic"
+description: >
+  Fallback operational procedures for any vendor feed flowing through
+  Vendor -> S3 -> Staging -> Processing -> GraphQL APIs -> Consumers.
+
+procedures:
+  BATCH_FAILURE:
+    - "Identify the failed batch and stage from the orchestrator (Airflow/Argo) UI."
+    - "Pull the task logs; capture exit code and stack trace."
+    - "Check upstream: did the source file arrive and pass schema/DQ gates?"
+    - "If transient (network/OOM), retry the batch from the last checkpoint."
+    - "If retry fails twice, open an incident and notify on-call."
+  MISSING_FILE:
+    - "Confirm expected delivery time and SLA for the feed."
+    - "Check the S3 landing bucket and SFTP drop for any partial objects."
+    - "Verify vendor delivery status / vendor status page."
+    - "If past SLA window, raise a vendor ticket and pre-warn consumers."
+  LATE_FILE:
+    - "Confirm the file is delayed (present-but-late) vs missing."
+    - "Estimate ETA from historical arrival patterns."
+    - "Notify impacted consumers of the revised ETA."
+    - "Monitor arrival; escalate if SLA risk becomes imminent."
+  SLA_BREACH:
+    - "Quantify time-to-breach against the documented SLA."
+    - "Notify on-call / incident manager immediately."
+    - "Notify impacted consumers of the SLA risk."
+    - "Escalate per the severity matrix if breach is unavoidable."
+  CONSUMER_IMPACT:
+    - "Look up the downstream dependency map for the affected dataset."
+    - "Enumerate impacted GraphQL APIs, dashboards and consumer teams."
+    - "Send targeted impact notifications to each consumer."
+  VENDOR_OUTAGE:
+    - "Confirm the outage on the vendor status page / support channel."
+    - "Open or reference the vendor incident ticket."
+    - "Notify consumers that upstream data is delayed."
+    - "Switch to last-good snapshot if a fallback is configured."
+  SCHEMA_CHANGE:
+    - "Quarantine the affected partition to prevent bad loads."
+    - "Diff the new schema against the contract; identify breaking changes."
+    - "Confirm the change with the vendor (intentional vs accidental)."
+    - "Update mappings and notify consumers of any field-level impact."
+  DATA_QUALITY_ISSUE:
+    - "Run the data-quality validation suite on the suspect partition."
+    - "Quarantine if critical checks fail (nulls, dupes, range, row counts)."
+    - "Determine whether to reprocess from source or hold."
+    - "Notify consumers of any data-quality caveat."
+  RETRY_BATCH:
+    - "Confirm the root failure is resolved or transient before retrying."
+    - "Trigger the retry from the orchestrator; prefer checkpoint resume."
+    - "Monitor the retry to completion and verify downstream load."
+  RESTART_PIPELINE:
+    - "Drain in-flight tasks where possible to avoid partial state."
+    - "Restart the pipeline service / recycle workers."
+    - "Verify health checks and resume monitoring."
+  ROOT_CAUSE_REQUEST:
+    - "Assemble the timeline from logs, metrics and alerts."
+    - "Identify the first failing component and the trigger."
+    - "Document contributing factors and remediation in the RCA template."
+  STATUS_REQUEST:
+    - "Query the orchestrator for current run state of the feed/batch."
+    - "Report stage, last successful checkpoint and ETA."
+  ESCALATION_REQUIRED:
+    - "Page the on-call rotation via the incident tool."
+    - "Set the incident severity per the severity matrix."
+    - "Engage the duty/incident manager for P1/P2."
+  NOTIFICATION_REQUEST:
+    - "Select the correct distribution list / channel for the audience."
+    - "Use the standard incident comms template."
+    - "Send and log the notification against the incident."
+  RUNBOOK_REQUEST:
+    - "Return this runbook and the vendor-specific runbook if a vendor is known."
+  default:
+    - "Triage the request and route to the appropriate on-call queue."

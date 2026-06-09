@@ -1,0 +1,31 @@
+id: factset
+title: "FactSet Feed Operations Runbook"
+vendor: FactSet
+url: "https://runbooks.internal/dataplatform/factset"
+description: "Operational procedures for FactSet ESG, fundamentals and pricing feeds."
+
+procedures:
+  BATCH_FAILURE:
+    - "Open the FactSet staging DAG (factset_staging) in the orchestrator."
+    - "Check the ESG_LOAD / FUNDAMENTALS_DAILY task logs for the exit code."
+    - "Verify the FactSet S3 prefix s3://vendor-landing/factset/ has the expected file."
+    - "If parse error, validate against the FactSet file contract (.fmt)."
+    - "Retry the failed task; if it fails again, page Data Platform on-call."
+  MISSING_FILE:
+    - "FactSet delivers via SFTP by 06:00 ET; confirm current time vs SLA."
+    - "Check s3://vendor-landing/factset/ and the SFTP mirror for partials."
+    - "Open FactSet support portal and check for delivery advisories."
+    - "Raise a FactSet ticket referencing the symbology and product code."
+  VENDOR_OUTAGE:
+    - "Check status.factset.com for active incidents."
+    - "Reference/open the FactSet incident with your TAM."
+    - "Notify Risk and Research consumers of upstream delay."
+  SCHEMA_CHANGE:
+    - "FactSet announces schema changes via change bulletins — check the inbox."
+    - "Diff the new layout against the stored FactSet contract."
+    - "Update the FactSet column mapping and re-run validation."
+  SLA_BREACH:
+    - "FactSet ESG SLA is 09:00 ET; quantify time remaining."
+    - "Notify on-call and the Risk consumer group."
+  default:
+    - "Consult the FactSet TAM contact in the vendor directory and escalate."
